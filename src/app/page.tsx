@@ -1,13 +1,13 @@
 import { LoginForm } from "@/components/auth/login-form";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Waves } from "lucide-react";
+import Image from "next/image";
 
 export default function LoginPage() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
-      <div className="flex items-center gap-2 mb-4">
-        <Waves className="h-8 w-8 text-primary" />
-        <h1 className="text-2xl font-bold text-primary">MKU Attend</h1>
+      <div className="flex flex-col items-center gap-2 mb-4">
+        <Image src="/mku-logo.png" alt="MKU Logo" width={48} height={48} data-ai-hint="logo university" />
+        <h1 className="text-xl text-center font-bold text-primary">MKU Facial Recognition Attendance Sys</h1>
       </div>
       <Card className="w-full max-w-sm">
         <CardHeader>

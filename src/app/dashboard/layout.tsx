@@ -35,10 +35,10 @@ import {
     BarChart2,
     Settings,
     ChevronDown,
-    Waves,
     LogOut
 } from "lucide-react"
 import { usePathname } from "next/navigation"
+import Image from "next/image"
 
 export default function DashboardLayout({
   children,
@@ -62,8 +62,8 @@ export default function DashboardLayout({
             <SidebarContent>
                 <SidebarHeader>
                   <div className="flex items-center gap-2">
-                    <Waves className="h-8 w-8 text-primary" />
-                    <h1 className="text-xl font-bold text-primary">MKU Attend</h1>
+                    <Image src="/mku-logo.png" alt="MKU Logo" width={32} height={32} data-ai-hint="logo university" />
+                    <h1 className="text-lg font-bold text-primary">MKU Attend</h1>
                   </div>
                 </SidebarHeader>
                 <SidebarMenu>
