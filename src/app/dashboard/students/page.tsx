@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
     Table,
     TableBody,
@@ -80,9 +81,11 @@ import {
                         <Badge variant="outline">Year {student.year}</Badge>
                     </TableCell>
                     <TableCell className="text-right">
-                      <Button variant="outline" size="sm">
-                        View Details
-                      </Button>
+                      <Link href={`/dashboard/students/${encodeURIComponent(student.id)}`}>
+                        <Button variant="outline" size="sm">
+                          View Details
+                        </Button>
+                      </Link>
                     </TableCell>
                   </TableRow>
                 ))}
