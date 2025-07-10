@@ -51,6 +51,12 @@ export function FacialRecognitionSimulator({ onAttendanceMarked }: { onAttendanc
       } catch (error) {
         console.error("Error accessing camera:", error);
         setHasCameraPermission(false);
+        toast({
+          variant: "destructive",
+          title: "Camera Access Denied",
+          description: "Please enable camera permissions in your browser settings to use this app.",
+          duration: 5000,
+        });
       }
     };
 
@@ -116,7 +122,7 @@ export function FacialRecognitionSimulator({ onAttendanceMarked }: { onAttendanc
                 <AlertTriangle className="h-4 w-4" />
                 <AlertTitle>Camera Access Required</AlertTitle>
                 <AlertDescription>
-                Please allow camera access in your browser settings to use this feature.
+                Please allow camera access in your browser settings to use this feature. You may need to refresh the page after granting permission.
                 </AlertDescription>
             </Alert>
         )}
