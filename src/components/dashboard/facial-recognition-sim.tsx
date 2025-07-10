@@ -32,30 +32,33 @@ export function FacialRecognitionSimulator({ onAttendanceMarked }: { onAttendanc
 
   useEffect(() => {
     const getCameraPermission = async () => {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        console.error("Media Devices API not supported.");
-        setHasCameraPermission(false);
-        toast({
-          variant: "destructive",
-          title: "Unsupported Browser",
-          description: "Your browser does not support camera access.",
-        });
-        return;
-      }
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-        setHasCameraPermission(true);
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
+      if (typeof window !== 'undefined' && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+          setHasCameraPermission(true);
+          if (videoRef.current) {
+            videoRef.current.srcObject = stream;
+          }
+        } catch (error: any) {
+          console.error("Error accessing camera:", error);
+          setHasCameraPermission(false);
+          let description = "Please enable camera permissions to use this app.";
+          if (error.name === "NotAllowedError") {
+             description = "Camera access was denied. Please go to your browser settings to allow camera access for this site, then refresh the page.";
+          }
+          toast({
+            variant: "destructive",
+            title: "Camera Access Denied",
+            description: description,
+            duration: 9000
+          });
         }
-      } catch (error) {
-        console.error("Error accessing camera:", error);
-        setHasCameraPermission(false);
-        toast({
-          variant: "destructive",
-          title: "Camera Access Denied",
-          description: "Please enable camera permissions in your browser settings to use this app.",
-          duration: 5000,
+      } else {
+         setHasCameraPermission(false);
+         toast({
+            variant: "destructive",
+            title: "Unsupported Browser",
+            description: "Your browser does not support camera access.",
         });
       }
     };
@@ -85,7 +88,7 @@ export function FacialRecognitionSimulator({ onAttendanceMarked }: { onAttendanc
   }, [isScanning, progress, onAttendanceMarked]);
 
   const handleStartScan = () => {
-    if (!hasCameraPermission) {
+    if (hasCameraPermission !== true) {
          toast({
           variant: "destructive",
           title: "Camera Not Available",
@@ -112,7 +115,7 @@ export function FacialRecognitionSimulator({ onAttendanceMarked }: { onAttendanc
             </div>
             {isScanning && (
                 <div className="absolute top-0 left-0 w-full h-full">
-                    <div className="absolute top-0 left-0 w-full h-1 bg-accent/80 shadow-[0_0_10px_theme(colors.accent)]" style={{ animation: `scan ${100 / (progress > 0 ? progress : 1) * 0.04}s linear infinite` }}></div>
+                    <div className="absolute top-0 left-0 w-full h-1 bg-accent/80 shadow-[0_0_10px_hsl(var(--accent))]" style={{ animation: `scan ${100 / (progress > 0 ? progress : 1) * 0.04}s linear infinite` }}></div>
                 </div>
             )}
         </div>
