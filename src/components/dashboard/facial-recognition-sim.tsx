@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import Image from 'next/image';
+import React, { useState, useEffect, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Camera, UserCheck } from "lucide-react";
+import { Camera, UserCheck, AlertTriangle } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 interface Student {
   name: string;
@@ -25,6 +26,36 @@ export function FacialRecognitionSimulator({ onAttendanceMarked }: { onAttendanc
   const [isScanning, setIsScanning] = useState(false);
   const [progress, setProgress] = useState(0);
   const [recognizedStudent, setRecognizedStudent] = useState<Student | null>(null);
+  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    const getCameraPermission = async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setHasCameraPermission(false);
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+        }
+        setHasCameraPermission(true);
+      } catch (error) {
+        console.error("Error accessing camera:", error);
+        setHasCameraPermission(false);
+        toast({
+          variant: "destructive",
+          title: "Camera Access Denied",
+          description: "Please enable camera permissions in your browser settings to use this app.",
+        });
+      }
+    };
+
+    getCameraPermission();
+  }, [toast]);
+  
 
   useEffect(() => {
     let timer: NodeJS.Timeout;
@@ -40,6 +71,14 @@ export function FacialRecognitionSimulator({ onAttendanceMarked }: { onAttendanc
   }, [isScanning, progress, onAttendanceMarked]);
 
   const handleStartScan = () => {
+    if (!hasCameraPermission) {
+         toast({
+          variant: "destructive",
+          title: "Camera Not Available",
+          description: "Cannot start scanner without camera access.",
+        });
+        return;
+    }
     setRecognizedStudent(null);
     setProgress(0);
     setIsScanning(true);
@@ -53,16 +92,26 @@ export function FacialRecognitionSimulator({ onAttendanceMarked }: { onAttendanc
       </CardHeader>
       <CardContent className="flex flex-col items-center gap-6">
         <div className="relative w-full max-w-sm h-64 bg-secondary rounded-lg overflow-hidden border">
-            <Image src="https://placehold.co/400x300.png" layout="fill" objectFit="cover" alt="Camera Feed" data-ai-hint="classroom empty" />
+            <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
             <div className="absolute inset-0 bg-primary/20 flex items-center justify-center">
-                <Camera className="w-24 h-24 text-white/30" />
+                {hasCameraPermission === false && <Camera className="w-24 h-24 text-white/30" />}
             </div>
             {isScanning && (
-                <div className="absolute top-0 left-0 w-full h-full animate-pulse">
-                    <div className="absolute top-0 left-0 w-full h-1 bg-accent/80 shadow-[0_0_10px_theme(colors.accent)]" style={{ transform: `translateY(${progress}%)` }}></div>
+                <div className="absolute top-0 left-0 w-full h-full">
+                    <div className="absolute top-0 left-0 w-full h-1 bg-accent/80 shadow-[0_0_10px_theme(colors.accent)]" style={{ animation: `scan ${100 / (progress > 0 ? progress : 1) * 0.04}s linear infinite` }}></div>
                 </div>
             )}
         </div>
+
+        {hasCameraPermission === false && (
+            <Alert variant="destructive">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertTitle>Camera Access Required</AlertTitle>
+                <AlertDescription>
+                Please allow camera access in your browser settings to use this feature.
+                </AlertDescription>
+            </Alert>
+        )}
 
         {isScanning ? (
           <div className="w-full max-w-sm text-center">
@@ -86,7 +135,7 @@ export function FacialRecognitionSimulator({ onAttendanceMarked }: { onAttendanc
           </Card>
         ) : null}
 
-        <Button onClick={handleStartScan} disabled={isScanning} className="w-full max-w-sm">
+        <Button onClick={handleStartScan} disabled={isScanning || hasCameraPermission === false} className="w-full max-w-sm">
           <Camera className="mr-2 h-4 w-4" />
           {isScanning ? "Scanning..." : "Start Scanner"}
         </Button>
