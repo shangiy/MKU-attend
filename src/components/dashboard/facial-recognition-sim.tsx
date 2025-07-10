@@ -34,14 +34,20 @@ export function FacialRecognitionSimulator({ onAttendanceMarked }: { onAttendanc
     const getCameraPermission = async () => {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         setHasCameraPermission(false);
+        console.error("Media Devices API not supported.");
+        toast({
+          variant: "destructive",
+          title: "Unsupported Browser",
+          description: "Your browser does not support camera access.",
+        });
         return;
       }
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        setHasCameraPermission(true);
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
         }
-        setHasCameraPermission(true);
       } catch (error) {
         console.error("Error accessing camera:", error);
         setHasCameraPermission(false);
@@ -93,7 +99,7 @@ export function FacialRecognitionSimulator({ onAttendanceMarked }: { onAttendanc
       <CardContent className="flex flex-col items-center gap-6">
         <div className="relative w-full max-w-sm h-64 bg-secondary rounded-lg overflow-hidden border">
             <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
-            <div className="absolute inset-0 bg-primary/20 flex items-center justify-center">
+            <div className="absolute inset-0 bg-primary/20 flex items-center justify-center pointer-events-none">
                 {hasCameraPermission === false && <Camera className="w-24 h-24 text-white/30" />}
             </div>
             {isScanning && (
@@ -135,7 +141,7 @@ export function FacialRecognitionSimulator({ onAttendanceMarked }: { onAttendanc
           </Card>
         ) : null}
 
-        <Button onClick={handleStartScan} disabled={isScanning || hasCameraPermission === false} className="w-full max-w-sm">
+        <Button onClick={handleStartScan} disabled={isScanning || hasCameraPermission !== true} className="w-full max-w-sm">
           <Camera className="mr-2 h-4 w-4" />
           {isScanning ? "Scanning..." : "Start Scanner"}
         </Button>
