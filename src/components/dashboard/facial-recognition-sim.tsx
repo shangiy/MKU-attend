@@ -33,8 +33,8 @@ export function FacialRecognitionSimulator({ onAttendanceMarked }: { onAttendanc
   useEffect(() => {
     const getCameraPermission = async () => {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        setHasCameraPermission(false);
         console.error("Media Devices API not supported.");
+        setHasCameraPermission(false);
         toast({
           variant: "destructive",
           title: "Unsupported Browser",
@@ -51,15 +51,17 @@ export function FacialRecognitionSimulator({ onAttendanceMarked }: { onAttendanc
       } catch (error) {
         console.error("Error accessing camera:", error);
         setHasCameraPermission(false);
-        toast({
-          variant: "destructive",
-          title: "Camera Access Denied",
-          description: "Please enable camera permissions in your browser settings to use this app.",
-        });
       }
     };
 
     getCameraPermission();
+    
+    return () => {
+      if (videoRef.current && videoRef.current.srcObject) {
+        const stream = videoRef.current.srcObject as MediaStream;
+        stream.getTracks().forEach(track => track.stop());
+      }
+    }
   }, [toast]);
   
 
@@ -81,7 +83,7 @@ export function FacialRecognitionSimulator({ onAttendanceMarked }: { onAttendanc
          toast({
           variant: "destructive",
           title: "Camera Not Available",
-          description: "Cannot start scanner without camera access.",
+          description: "Cannot start scanner without camera access. Please grant permission and try again.",
         });
         return;
     }
